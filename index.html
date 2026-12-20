@@ -44,6 +44,7 @@ main{max-width:900px;margin:0 auto;padding:8px}
 .row label{flex:1 1 140px}
 .cm{border-left:2px solid var(--line);padding-left:10px;margin:8px 0}
 .cm .ch{color:var(--mut);font-size:13px;cursor:pointer}
+.cbt{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0}
 .cm.col>.cb,.cm.col>.cm{display:none}
 .selftext{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:10px;border-radius:8px;border:1px solid var(--line)}
 .more{display:block;width:100%;margin:12px 0}
@@ -126,6 +127,7 @@ async function tryRoute(fn,url){
 async function getJSON(path){
   const sep=path.includes('?')?'&':'?';
   const url='https://www.reddit.com'+path+sep+'raw_json=1';
+  if(window.__rcGet){const j=await window.__rcGet(url.replace('https://www.reddit.com',location.origin));$('via').textContent='Connected via: your browser';return j}
   const custom=($('proxy').value||'').trim();
   const order=custom?[['Custom',u=>custom+encodeURIComponent(u)],...ROUTES]:ROUTES;
   const start=custom?0:routeIdx;
@@ -213,7 +215,7 @@ function cmHTML(c,depth){
   if(c.kind==='more')return c.data.count?`<div class="cm meta">${c.data.count} more replies (open on Reddit)</div>`:'';
   const d=c.data;if(!d.body)return'';
   const kids=d.replies?.data?.children||[];
-  return`<div class="cm ${depth>4?'col':''}"><div class="ch" data-col>▾ <b>u/${esc(d.author)}</b>${d.is_submitter?' <span class="tag">OP</span>':''} · ${fmt(d.score)} pts · ${ago(d.created_utc)}${kids.length?` · ${kids.length} repl${kids.length>1?'ies':'y'}`:''}</div><div class="cb selftext" style="background:none;border:0;padding:4px 0">${esc(d.body)}</div>${kids.map(k=>cmHTML(k,depth+1)).join('')}</div>`;
+  return`<div class="cm ${depth>4?'col':''}"><div class="ch" data-col>▾ <b>u/${esc(d.author)}</b>${d.is_submitter?' <span class="tag">OP</span>':''} · ${fmt(d.score)} pts · ${ago(d.created_utc)}${kids.length?` · ${kids.length} repl${kids.length>1?'ies':'y'}`:''}</div><div class="cb cbt">${esc(d.body)}</div>${kids.map(k=>cmHTML(k,depth+1)).join('')}</div>`;
 }
 async function openPost(id,csort){
   const d=cache[id]||saved[id];if(!d)return;markRead(id);
