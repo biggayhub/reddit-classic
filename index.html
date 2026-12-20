@@ -107,7 +107,9 @@ function renderBars(){
   $('favs').innerHTML=`<button class="chip ${!st.sub?'on':''}" data-f="">Front</button>`+favs.map(f=>`<button class="chip ${f.toLowerCase()===st.sub.toLowerCase()?'on':''}" data-f="${esc(f)}">r/${esc(f)}</button>`).join('')+(st.sub&&!favs.some(f=>f.toLowerCase()===st.sub.toLowerCase())?`<button class="chip" id="addFav">+ Save r/${esc(st.sub)}</button>`:st.sub?`<button class="chip" id="rmFav">− Remove r/${esc(st.sub)}</button>`:'');
 }
 
+const ON_REDDIT=/(^|\.)reddit\.com$/.test(location.hostname);
 const ROUTES=[
+  ...(ON_REDDIT?[['Your browser',u=>u.replace('https://www.reddit.com',location.origin)]]:[]),
   ['Your relay',u=>'https://reddit-relay.michaeljd.workers.dev/?url='+encodeURIComponent(u)],
   ['Direct',u=>u],
   ['Direct (old.reddit)',u=>u.replace('www.reddit.com','old.reddit.com')],
@@ -115,10 +117,10 @@ const ROUTES=[
   ['allorigins',u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)],
   ['codetabs',u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)]
 ];
-let routeIdx=store.get('route2',0);
+let routeIdx=ON_REDDIT?0:store.get('route2',0);
 async function tryRoute(fn,url){
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
-  try{const r=await fetch(fn(url),{signal:ctl.signal});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||(!j.data&&!Array.isArray(j)))throw new Error('bad data');return j}
+  try{const r=await fetch(fn(url),{signal:ctl.signal,credentials:'include'});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||(!j.data&&!Array.isArray(j)))throw new Error('bad data');return j}
   finally{clearTimeout(tm)}
 }
 async function getJSON(path){
