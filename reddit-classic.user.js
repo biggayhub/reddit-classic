@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit Classic
 // @namespace    biggayhub.reddit-classic
-// @version      1.3
+// @version      2.0
 // @description  Classic-style Reddit reader with sorting and filters. Open https://old.reddit.com/classic
 // @match        https://old.reddit.com/classic*
 // @run-at       document-end
@@ -64,30 +64,53 @@ window.__rcGet=async url=>{
 document.querySelectorAll('link[rel=stylesheet],style').forEach(e=>e.remove());
 [...document.body.attributes].forEach(a=>document.body.removeAttribute(a.name));
 document.title='Reddit Classic';
-if(!document.querySelector('meta[name=viewport]')){const m=document.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';document.head.appendChild(m)}
-document.body.innerHTML="\n<header>\n  <h1>Reddit Classic</h1>\n  <input id=\"sub\" placeholder=\"subreddit, e.g. pics (blank = front page)\" autocomplete=\"off\">\n  <button id=\"go\">Go</button>\n  <button id=\"openSet\" aria-label=\"Filters and settings\">\u2699</button>\n</header>\n<div class=\"bar\" id=\"sorts\"></div>\n<div class=\"bar\" id=\"times\"></div>\n<div class=\"bar\" id=\"favs\"></div>\n<main id=\"list\"></main>\n\n<div class=\"sheet\" id=\"postSheet\"><div class=\"panel\" id=\"postPanel\"></div></div>\n<div class=\"sheet\" id=\"setSheet\"><div class=\"panel\">\n  <h2>Filters &amp; settings</h2>\n  <div class=\"row\"><label><input type=\"checkbox\" id=\"hideNsfw\" checked> Hide NSFW</label><label><input type=\"checkbox\" id=\"hideRead\"> Hide read posts</label></div>\n  <div class=\"row\"><label><input type=\"checkbox\" id=\"hideStick\"> Hide stickied</label><label><input type=\"checkbox\" id=\"hideSpoil\"> Hide spoilers</label></div>\n  <div class=\"row\"><label>Show only<br><select id=\"kind\"><option value=\"\">All post types</option><option value=\"image\">Images</option><option value=\"video\">Videos</option><option value=\"self\">Text posts</option><option value=\"link\">Links</option></select></label>\n  <label>Min score<br><input type=\"number\" id=\"minScore\" value=\"0\" min=\"0\"></label>\n  <label>Min comments<br><input type=\"number\" id=\"minCom\" value=\"0\" min=\"0\"></label></div>\n  <div class=\"row\"><label>Hide keywords (comma separated)<br><input id=\"kw\" placeholder=\"politics, spoiler\"></label></div>\n  <div class=\"row\"><label>Hide subreddits (comma separated)<br><input id=\"blockSubs\" placeholder=\"news, worldnews\"></label></div>\n  <div class=\"row\"><label>Hide domains (comma separated)<br><input id=\"blockDom\" placeholder=\"youtube.com\"></label></div>\n  <div class=\"row\"><label>Only flair containing<br><input id=\"flair\" placeholder=\"e.g. Discussion\"></label></div>\n  <div class=\"row\"><label>Layout<br><select id=\"layout\"><option value=\"card\">Cards (big media)</option><option value=\"compact\">Compact (thumbnails)</option></select></label>\n  </div>\n  <div class=\"row\"><label>Custom proxy (optional; Reddit link is added to the end)<br><input id=\"proxy\" placeholder=\"https://your-proxy.workers.dev/?url=\"></label></div>\n  <p class=\"meta\" id=\"via\">Connected via: not yet</p>\n  <div class=\"row\"><button id=\"clearRead\">Clear read history</button><button id=\"closeSet\" class=\"on\">Done</button></div>\n</div></div>\n\n";
-GM_addStyle("@import url('https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;800;900&display=swap');\n:root{color-scheme:light;--pink:#ff4fa3;--purple:#8b4dff;--blue:#29b6ff;--yellow:#ffd21f;--green:#3ddc84;--orange:#ff8a1f;--ink:#2b1a4a;--mut:#6d5a8f;--card:#fff;--line:#2b1a4a;--acc:#ff4fa3;--blue2:#5b3df5}\n*{box-sizing:border-box;min-width:0}\nhtml{background:#7d4dff}\nbody{margin:0;color:var(--ink);font:600 16px/1.45 Nunito,ui-rounded,\"SF Pro Rounded\",system-ui,sans-serif;overflow-x:clip;min-height:100vh;\n background:radial-gradient(circle at 12px 12px,rgba(255,255,255,.22) 5px,transparent 6px) 0 0/48px 48px,radial-gradient(circle at 36px 36px,rgba(255,210,31,.35) 4px,transparent 5px) 0 0/48px 48px,linear-gradient(160deg,#ff6ec7 0%,#8b4dff 45%,#29b6ff 100%) fixed}\na{color:var(--blue2);text-decoration:none;font-weight:800}\nbutton,select,input{font:inherit;color:inherit}\nbutton{font-family:\"Titan One\",Nunito,ui-rounded,system-ui;letter-spacing:.3px;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .12s,box-shadow .12s}\nbutton:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}\nbutton.on{background:var(--yellow);color:var(--ink)}\ninput,select{background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 12px;min-height:44px;font-size:16px;color:var(--ink)}\n:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}\nheader{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--pink),var(--orange));padding:10px 12px;display:flex;gap:8px;align-items:center;border-bottom:4px solid var(--line);box-shadow:0 4px 0 rgba(43,26,74,.25)}\nheader h1{font:28px/1 \"Titan One\",ui-rounded,system-ui;margin:0;white-space:nowrap;color:#fff;-webkit-text-stroke:2px var(--line);paint-order:stroke fill;text-shadow:0 4px 0 var(--line);transform:rotate(-2deg)}\nheader input{flex:1}\n@media(max-width:600px){header{flex-wrap:wrap}header h1{flex:1;font-size:26px}header input{order:3;flex:1 1 100%}}\nheader button{background:var(--yellow)}\n.bar{display:flex;gap:8px;overflow-x:auto;padding:12px;scrollbar-width:none}\n.bar::-webkit-scrollbar{display:none}\n.bar>*{flex:none}\n.bar .chip:nth-child(6n+1){background:#ff9fd0}.bar .chip:nth-child(6n+2){background:#9fe7ff}.bar .chip:nth-child(6n+3){background:#b9f5a6}\n.bar .chip:nth-child(6n+4){background:#ffe27a}.bar .chip:nth-child(6n+5){background:#d4b8ff}.bar .chip:nth-child(6n+6){background:#ffc29a}\n.bar .chip.on{background:var(--ink);color:var(--yellow);transform:rotate(-2deg) scale(1.05)}\n#sorts{background:rgba(43,26,74,.25)}\nmain{max-width:900px;margin:0 auto;padding:8px 12px 40px}\nmain>h2{font:30px \"Titan One\",ui-rounded;color:#fff;-webkit-text-stroke:2px var(--line);paint-order:stroke fill;text-shadow:0 4px 0 var(--line)}\n.post{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:14px;margin:16px 0;display:flex;gap:12px;box-shadow:0 8px 0 var(--line);position:relative}\n.post:nth-child(4n+1){--tab:var(--pink)}.post:nth-child(4n+2){--tab:var(--blue)}.post:nth-child(4n+3){--tab:var(--green)}.post:nth-child(4n+4){--tab:var(--orange)}\n.post.read{opacity:.75}.post.read .t{color:var(--mut)}\n.score{flex:none;width:58px;height:58px;border-radius:50%;background:var(--tab,var(--pink));border:3px solid var(--line);display:grid;place-content:center;text-align:center;color:#fff;font-size:11px;font-weight:900;box-shadow:0 3px 0 var(--line)}\n.score b{display:block;font:18px/1 \"Titan One\",ui-rounded;color:#fff;-webkit-text-stroke:1px var(--line);paint-order:stroke fill}\n.body{flex:1}\n.meta{color:var(--mut);font-size:13px;font-weight:800}\n.t{font:20px/1.2 \"Titan One\",ui-rounded,system-ui;margin:4px 0 6px;cursor:pointer;color:var(--ink)}\n.thumb{float:right;width:84px;height:84px;object-fit:cover;border-radius:20px;border:3px solid var(--line);margin-left:10px}\n.media{max-width:100%;max-height:70vh;border-radius:20px;border:3px solid var(--line);display:block;margin:8px 0}\n.compact .media{display:none}.card .thumb{display:none}\n.tag{display:inline-block;font:12px \"Titan One\",ui-rounded;padding:2px 10px;border-radius:999px;background:var(--yellow);border:2px solid var(--line);margin-right:6px;vertical-align:2px}\n.nsfw{background:#ff3b5c;color:#fff}\n.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}\n.acts button{min-height:38px;padding:4px 14px;font-size:14px;box-shadow:0 3px 0 var(--line)}\n.acts button:nth-child(1){background:#9fe7ff}\n.acts a button{background:#b9f5a6}\n.sheet{position:fixed;inset:0;background:rgba(43,26,74,.55);z-index:10;display:none}\n.sheet.open{display:block}\n.panel{position:absolute;inset:auto 0 0 0;max-height:88vh;overflow:auto;background:#fff7d6;border:4px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;padding:18px}\n@media(min-width:760px){.panel{inset:5vh auto auto 50%;transform:translateX(-50%);width:720px;border-radius:32px;border-bottom:4px solid var(--line);box-shadow:0 10px 0 var(--line)}}\n.panel h2{margin:4px 0 12px;font:24px/1.2 \"Titan One\",ui-rounded;color:var(--purple)}\n.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}\n.row label{flex:1 1 140px;font-weight:800}\ninput[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pink);vertical-align:-5px}\n.cm{border-left:4px solid var(--c,var(--pink));padding-left:12px;margin:10px 0;border-radius:4px}\n.cm .cm{--c:var(--blue)}.cm .cm .cm{--c:var(--green)}.cm .cm .cm .cm{--c:var(--orange)}.cm .cm .cm .cm .cm{--c:var(--purple)}\n.cm .ch{color:var(--mut);font-size:13px;cursor:pointer}\n.cm .ch b{color:var(--ink)}\n.cm.col>.cb,.cm.col>.cm{display:none}\n.cbt{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0}\n.selftext{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:12px;border-radius:20px;border:3px solid var(--line)}\n.more{display:block;width:100%;margin:16px 0;background:var(--yellow);font-size:18px}\n.err{background:#fff;color:var(--ink);border:4px solid var(--line);padding:14px;border-radius:24px;margin:16px 0;box-shadow:0 6px 0 var(--line);font-weight:800}\n.err::before{content:\"Oops! \";font-family:\"Titan One\",ui-rounded;color:#ff3b5c}\nmain>p.meta{color:#fff;font-size:15px;text-align:center}\n.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}\n.chip{padding:4px 14px;min-height:38px;font-size:14px}\n.chips .chip.on{background:var(--pink);color:#fff}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n");
+let vp=document.querySelector('meta[name=viewport]');if(!vp){vp=document.createElement('meta');vp.name='viewport';document.head.appendChild(vp)}vp.content='width=device-width,initial-scale=1,viewport-fit=cover';
+document.body.innerHTML="\n\n\n<header class=\"top\">\n  <div class=\"tb\">\n    <div class=\"ttl\"><small id=\"crumb\">Browsing</small><h1 id=\"title\">Front page</h1></div>\n    <button class=\"ib star\" id=\"favBtn\" aria-label=\"Save subreddit\"><svg viewBox=\"0 0 24 24\"><path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/></svg></button>\n    <button class=\"ib\" id=\"searchBtn\" aria-label=\"Go to subreddit or search\"><svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg></button>\n  </div>\n  <div class=\"sr\" id=\"searchRow\">\n    <input id=\"sub\" placeholder=\"Subreddit or search words\" autocomplete=\"off\" enterkeyhint=\"go\">\n    <button class=\"pri\" id=\"go\">Go</button><button id=\"srch\">Search</button>\n  </div>\n  <div class=\"seg\" id=\"sorts\"></div>\n</header>\n\n\n<div class=\"times\" id=\"times\"></div>\n<div class=\"stories\" id=\"favs\"></div>\n\n\n<main id=\"list\"></main>\n\n\n<nav class=\"tabs\">\n  <button data-f=\"\" id=\"tabHome\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>Home</button>\n  <button data-f=\"popular\" id=\"tabPop\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z\"/></svg>Popular</button>\n  <button data-f=\"all\" id=\"tabAll\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>All</button>\n  <button id=\"savedBtn\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>Saved</button>\n  <button id=\"openSet\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg>Filters</button>\n</nav>\n\n\n<div class=\"sheet\" id=\"postSheet\"><div class=\"panel\" id=\"postPanel\"></div></div>\n<div class=\"sheet\" id=\"setSheet\"><div class=\"panel\">\n  <div class=\"ph2\"><h2>Filters &amp; settings</h2><button class=\"pill pri\" id=\"closeSet\">Done</button></div>\n  <div class=\"grp\">\n    <label class=\"tg\">Hide NSFW <input type=\"checkbox\" id=\"hideNsfw\" checked></label>\n    <label class=\"tg\">Hide posts I've read <input type=\"checkbox\" id=\"hideRead\"></label>\n    <label class=\"tg\">Hide pinned posts <input type=\"checkbox\" id=\"hideStick\"></label>\n    <label class=\"tg\">Hide spoilers <input type=\"checkbox\" id=\"hideSpoil\"></label>\n  </div>\n  <div class=\"grp\">\n    <label class=\"fl\">Show only<select id=\"kind\"><option value=\"\">All post types</option><option value=\"image\">Images</option><option value=\"video\">Videos</option><option value=\"self\">Text posts</option><option value=\"link\">Links</option></select></label>\n    <div class=\"fl2\"><label class=\"fl\">Min score<input type=\"number\" id=\"minScore\" value=\"0\" min=\"0\" inputmode=\"numeric\"></label><label class=\"fl\">Min comments<input type=\"number\" id=\"minCom\" value=\"0\" min=\"0\" inputmode=\"numeric\"></label></div>\n    <label class=\"fl\">Only flair containing<input id=\"flair\" placeholder=\"e.g. Discussion\"></label>\n  </div>\n  <div class=\"grp\">\n    <h3>Mute (comma separated)</h3>\n    <label class=\"fl\">Keywords<input id=\"kw\" placeholder=\"politics, spoiler\"></label>\n    <label class=\"fl\">Subreddits<input id=\"blockSubs\" placeholder=\"news, worldnews\"></label>\n    <label class=\"fl\">Websites<input id=\"blockDom\" placeholder=\"youtube.com\"></label>\n  </div>\n  <div class=\"grp\">\n    <label class=\"fl\">Layout<select id=\"layout\"><option value=\"card\">Big media</option><option value=\"compact\">Compact with thumbnails</option></select></label>\n    <label class=\"fl\">Custom relay (optional)<input id=\"proxy\" placeholder=\"https://\u2026/?url=\"></label>\n    <p class=\"meta\" id=\"via\">Connected via: not yet</p>\n  </div>\n  <button class=\"pill\" id=\"clearRead\">Clear read history</button>\n</div></div>\n\n";
+GM_addStyle("\n@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap');\n:root{--bg:#f5f1ff;--card:#fff;--ink:#1f1537;--mut:#7a6f96;--soft:#ece6ff;--line:#e4dcff;--pink:#ff3d8b;--violet:#7b4dff;--sky:#22b5ff;--sun:#ffc928;--mint:#21d19f;--peach:#ff8a4c;--grad:linear-gradient(120deg,#ff4f9a 0%,#9a4dff 52%,#2cb6ff 100%);--sh:0 1px 2px rgba(60,30,120,.06),0 8px 24px rgba(90,50,180,.08);--hd:Fredoka,ui-rounded,\"SF Pro Rounded\",system-ui,sans-serif;color-scheme:light}\n*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}\nbody{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}\na{color:inherit;text-decoration:none}\nbutton,select,input{font:inherit;color:inherit}\nbutton{background:none;border:0;cursor:pointer;padding:0}\n:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:12px}\nsvg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n\n\n.top{position:sticky;top:0;z-index:6;background:var(--grad);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(123,77,255,.28)}\n.tb{display:flex;align-items:center;gap:10px}\n.ttl{flex:1}\n.ttl small{display:block;font:700 12px/1 Nunito,system-ui;opacity:.85}\n.ttl h1{margin:2px 0 0;font:700 26px/1.1 var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff}\n.ib:active{transform:scale(.94)}\n.ib.star.on{background:var(--sun);color:var(--ink)}\n.sr{display:none;gap:8px;margin-top:12px}\n.sr.open{display:flex}\n.sr input{flex:1;height:46px;border:0;border-radius:16px;padding:0 14px;font-size:16px;color:var(--ink);background:#fff}\n.sr button{height:46px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;font:600 15px var(--hd)}\n.sr button.pri{background:#fff;color:var(--violet)}\n.seg{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:2px}\n.seg::-webkit-scrollbar,.times::-webkit-scrollbar,.stories::-webkit-scrollbar{display:none}\n.seg button{flex:none;height:36px;padding:0 14px;border-radius:999px;font:600 15px var(--hd);color:#fff;background:rgba(255,255,255,.14)}\n.seg button.on{background:#fff;color:var(--violet);box-shadow:0 4px 12px rgba(40,10,90,.2)}\n\n\n.times{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 14px 0}\n.times button{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--card);font:600 14px var(--hd);color:var(--mut);box-shadow:var(--sh)}\n.times button.on{background:var(--ink);color:#fff}\n.stories{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:16px 14px 4px}\n.st{flex:none;width:64px;text-align:center;font:700 11px/1.2 Nunito,system-ui;color:var(--mut)}\n.st i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;font:700 22px var(--hd);font-style:normal;color:#fff;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line)}\n.st.on i{box-shadow:0 0 0 3px var(--pink)}\n.st.on{color:var(--ink)}\n.st span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n\nmain{max-width:760px;margin:0 auto;padding:6px 12px}\nmain>h2{font:700 24px var(--hd);margin:14px 4px 4px}\n.post{background:var(--card);border-radius:24px;margin:12px 0;box-shadow:var(--sh);overflow:hidden;animation:pop .35s ease both}\n@keyframes pop{from{opacity:0;transform:translateY(8px)}}\n.ph{display:flex;align-items:center;gap:10px;padding:14px 16px 0}\n.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px var(--hd);background:var(--c);flex:none}\n.who{flex:1;line-height:1.25}\n.who b{display:block;font:800 14px Nunito,system-ui}\n.who small{color:var(--mut);font-size:12.5px;font-weight:700}\n.pb{padding:8px 16px 0}\n.t{font:600 19px/1.3 var(--hd);margin:0;cursor:pointer;overflow-wrap:anywhere}\n.post.read .t{color:var(--mut)}\n.dom{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--soft);color:var(--violet);font:700 13px Nunito,system-ui;max-width:100%}\n.dom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.dom svg{width:15px;height:15px}\n.thumb{float:right;width:76px;height:76px;object-fit:cover;border-radius:16px;margin:2px 0 6px 12px}\n.media{display:block;width:calc(100% + 32px);max-width:none;margin:12px -16px 0;max-height:72vh;object-fit:contain;background:#120b24}\n.compact .media{display:none}.card .thumb{display:none}\n.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}\n.tag{font:700 11.5px/1 Nunito,system-ui;padding:5px 9px;border-radius:8px;background:#fff4cc;color:#8a5a00}\n.nsfw{background:#ffe0ea;color:#d1004f}\n.sp{background:var(--soft);color:var(--violet)}\n.acts{display:flex;align-items:center;gap:4px;padding:10px 10px 10px}\n.ab{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:14px;font:700 14px Nunito,system-ui;color:var(--mut)}\n.ab:active{background:var(--soft)}\n.ab.up{color:var(--pink);background:#fff0f6}\n.ab.sv.on{color:#b07a00}\n.ab.sv.on svg{fill:var(--sun);stroke:#b07a00}\n.ab.end{margin-left:auto}\n.more{display:block;width:100%;height:52px;margin:16px 0;border-radius:18px;background:var(--grad);color:#fff;font:600 17px var(--hd);box-shadow:0 8px 20px rgba(123,77,255,.3)}\n.note{text-align:center;color:var(--mut);font-weight:700;padding:20px}\n.err{background:var(--card);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--sh);font-weight:700}\n.err b{display:block;font:700 18px var(--hd);color:var(--pink);margin-bottom:4px}\n.sk{background:var(--card);border-radius:24px;margin:12px 0;padding:16px;box-shadow:var(--sh)}\n.sk i{display:block;height:14px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,var(--soft),#f8f5ff,var(--soft));background-size:200% 100%;animation:sh 1.2s linear infinite}\n@keyframes sh{to{background-position:-200% 0}}\n\n\n.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:space-around;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;padding:6px;box-shadow:0 10px 30px rgba(60,30,140,.18);max-width:560px;margin:0 auto}\n.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:18px;font:700 11px Nunito,system-ui;color:var(--mut)}\n.tabs button.on{color:var(--violet);background:var(--soft)}\n\n\n.sheet{position:fixed;inset:0;z-index:10;background:rgba(25,12,55,.45);display:none}\n.sheet.open{display:block}\n.panel{position:absolute;inset:auto 0 0 0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:30px 30px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.9,.3,1.1)}\n@keyframes up{from{transform:translateY(40px);opacity:0}}\n.panel::before{content:\"\";display:block;width:44px;height:5px;border-radius:9px;background:#d6ccf5;margin:0 auto 12px}\n@media(min-width:760px){.panel{inset:4vh auto auto 50%;transform:translateX(-50%);width:720px;border-radius:30px;max-height:92vh}}\n.ph2{display:flex;align-items:center;gap:8px;margin-bottom:10px}\n.ph2 h2{flex:1;margin:0;font:700 22px var(--hd)}\n.pill{height:42px;padding:0 16px;border-radius:14px;background:var(--card);box-shadow:var(--sh);font:600 15px var(--hd);display:inline-flex;align-items:center;gap:6px}\n.pill.pri{background:var(--grad);color:#fff}\n.panel .ph{padding:4px 0 10px}\n.dt{font:600 23px/1.25 var(--hd);margin:8px 0 10px}\n.selftext{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:14px;border-radius:18px;box-shadow:var(--sh)}\n.panel .media{width:100%;margin:12px 0 0;border-radius:18px}\n.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px 0 6px}\n.chips button{flex:none;height:34px;padding:0 13px;border-radius:999px;background:var(--card);font:600 14px var(--hd);color:var(--mut);box-shadow:var(--sh)}\n.chips button.on{background:var(--violet);color:#fff}\n.cm{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--c,var(--pink))}\n.cm .cm{--c:var(--sky)}.cm .cm .cm{--c:var(--mint)}.cm .cm .cm .cm{--c:var(--peach)}.cm .cm .cm .cm .cm{--c:var(--violet)}\n#cms>.cm{background:var(--card);border:0;border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}\n.ch{font:700 13px Nunito,system-ui;color:var(--mut);cursor:pointer}\n.ch b{color:var(--ink)}\n.op{font:800 10px Nunito,system-ui,sans-serif;background:var(--pink);color:#fff;padding:2px 6px;border-radius:6px;margin-left:4px}\n.cbt{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0 2px}\n.cm.col>.cb,.cm.col>.cm{display:none}\n.cm.col>.ch{opacity:.7}\n.grp{background:var(--card);border-radius:20px;padding:6px 16px;margin:12px 0;box-shadow:var(--sh)}\n.grp h3{font:700 13px Nunito,system-ui,sans-serif;color:var(--mut);margin:10px 0 2px}\n.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid var(--line);font-weight:700}\n.tg:last-child{border:0}\n.tg input[type=checkbox]{appearance:none;width:50px;height:30px;border-radius:99px;background:#ddd5f2;position:relative;flex:none;transition:.2s;cursor:pointer}\n.tg input[type=checkbox]::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}\n.tg input[type=checkbox]:checked{background:var(--pink)}\n.tg input[type=checkbox]:checked::after{left:23px}\n.fl{display:block;padding:10px 0;font-weight:700;border-bottom:1px solid var(--line)}\n.fl:last-child{border:0}\n.fl input,.fl select{display:block;width:100%;margin-top:6px;height:46px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;background:#fbf9ff}\n.fl2{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.meta{color:var(--mut);font-size:13px;font-weight:700}\n.gx{padding:8px 0 0}.sk .w4{width:40%}.sk .w7{width:75%}.sp1{flex:1}\n");
 
 {
 const $=id=>document.getElementById(id);
+new MutationObserver(()=>document.querySelectorAll('[data-c]:not([data-cp])').forEach(e=>{e.style.setProperty('--c',e.dataset.c);e.dataset.cp=1})).observe(document.body,{childList:true,subtree:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('rc_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('rc_'+k,JSON.stringify(v))}catch{}}};
 const SORTS=['hot','new','top','rising','controversial','best'];
-const TIMES=[['hour','Hour'],['day','Today'],['week','Week'],['month','Month'],['year','Year'],['all','All time']];
-const st={sub:'',sort:store.get('sort','hot'),t:store.get('t','day'),after:null,loading:false,user:''};
-let read=new Set(store.get('read',[])),favs=store.get('favs',['all','popular','pics','AskReddit','worldnews']),saved=store.get('saved',{});
+const TIMES=[['hour','Past hour'],['day','Today'],['week','This week'],['month','This month'],['year','This year'],['all','All time']];
+const COLORS=['#ff3d8b','#7b4dff','#22b5ff','#21d19f','#ff8a4c','#f5b400','#e84dff','#3d7bff'];
+const colorFor=s=>{let h=0;for(const c of String(s).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const IC={
+ up:'<svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z"/></svg>',
+ cm:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ sv:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+ hide:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9 9 0 0 1 21 12a12 12 0 0 1-2.4 3.2M6.2 6.2A12 12 0 0 0 3 12s3 7 9 7a8.6 8.6 0 0 0 4-1"/></svg>',
+ link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+const st={sub:'',sort:store.get('sort','hot'),t:store.get('t','day'),after:null,loading:false,user:'',q:''};
+let read=new Set(store.get('read',[])),favs=store.get('favs',['pics','AskReddit','worldnews','funny','aww']),saved=store.get('saved',{});
 const F=['proxy','hideNsfw','hideRead','hideStick','hideSpoil','kind','minScore','minCom','kw','blockSubs','blockDom','flair','layout'];
 const prefs=store.get('prefs',{});
-F.forEach(k=>{const e=$(k);if(k in prefs){e.type==='checkbox'?e.checked=prefs[k]:e.value=prefs[k]}});
-function savePrefs(){const p={};F.forEach(k=>{const e=$(k);p[k]=e.type==='checkbox'?e.checked:e.value});store.set('prefs',p);applyTheme()}
-function applyTheme(){$('list').className=$('layout').value}
-applyTheme();
+F.forEach(k=>{const e=$(k);if(e&&k in prefs){e.type==='checkbox'?e.checked=prefs[k]:e.value=prefs[k]}});
+function savePrefs(){const p={};F.forEach(k=>{const e=$(k);p[k]=e.type==='checkbox'?e.checked:e.value});store.set('prefs',p);applyLayout()}
+function applyLayout(){$('list').className=$('layout').value}
+applyLayout();
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const isFav=()=>st.sub&&!['all','popular'].includes(st.sub.toLowerCase())&&favs.some(f=>f.toLowerCase()===st.sub.toLowerCase());
 
 function renderBars(){
-  $('sorts').innerHTML=SORTS.map(s=>`<button class="chip ${s===st.sort?'on':''}" data-s="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')+`<button class="chip" id="srch">Search</button><button class="chip" id="savedBtn">Saved (${Object.keys(saved).length})</button>`;
-  $('times').style.display=(st.sort==='top'||st.sort==='controversial')?'flex':'none';
-  $('times').innerHTML=TIMES.map(([v,l])=>`<button class="chip ${v===st.t?'on':''}" data-t="${v}">${l}</button>`).join('');
-  $('favs').innerHTML=`<button class="chip ${!st.sub?'on':''}" data-f="">Front</button>`+favs.map(f=>`<button class="chip ${f.toLowerCase()===st.sub.toLowerCase()?'on':''}" data-f="${esc(f)}">r/${esc(f)}</button>`).join('')+(st.sub&&!favs.some(f=>f.toLowerCase()===st.sub.toLowerCase())?`<button class="chip" id="addFav">+ Save r/${esc(st.sub)}</button>`:st.sub?`<button class="chip" id="rmFav">− Remove r/${esc(st.sub)}</button>`:'');
+  $('sorts').innerHTML=SORTS.map(s=>`<button class="${s===st.sort?'on':''}" data-s="${s}">${cap(s)}</button>`).join('');
+  const showT=st.sort==='top'||st.sort==='controversial';
+  $('times').style.display=showT?'flex':'none';
+  $('times').innerHTML=TIMES.map(([v,l])=>`<button class="${v===st.t?'on':''}" data-t="${v}">${l}</button>`).join('');
+  $('favs').innerHTML=favs.map(f=>`<button class="st ${f.toLowerCase()===st.sub.toLowerCase()?'on':''}" data-f="${esc(f)}" data-c="${colorFor(f)}"><i>${esc(f[0].toUpperCase())}</i><span>${esc(f)}</span></button>`).join('');
+  $('favs').style.display=favs.length?'flex':'none';
+  const sl=st.sub.toLowerCase();
+  $('crumb').textContent=st.user?'User':st.q?'Search':st.sub?'Subreddit':'Browsing';
+  $('title').textContent=st.user?'u/'+st.user:st.q?'“'+st.q+'”':st.sub?(sl==='all'||sl==='popular'?cap(sl):'r/'+st.sub):'Front page';
+  $('favBtn').style.display=st.sub&&sl!=='all'&&sl!=='popular'&&!st.user&&!st.q?'grid':'none';
+  $('favBtn').classList.toggle('on',!!isFav());
+  ['tabHome','tabPop','tabAll'].forEach(id=>$(id).classList.toggle('on',!st.user&&!st.q&&!st.savedView&&$(id).dataset.f===sl));
+  $('savedBtn').classList.toggle('on',!!st.savedView);
 }
 
 const ON_REDDIT=/(^|\.)reddit\.com$/.test(location.hostname);
@@ -127,7 +150,7 @@ function postKind(d){
   if(d.post_hint==='image'||d.is_gallery||/\.(jpe?g|png|gif|webp)$/i.test(d.url))return'image';
   return'link';
 }
-function list(s){return s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}
+const list=s=>s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
 function keep(d){
   if($('hideNsfw').checked&&d.over_18)return false;
   if($('hideRead').checked&&read.has(d.id))return false;
@@ -145,35 +168,45 @@ function keep(d){
   return true;
 }
 const fmt=n=>n>=1e4?(n/1e3).toFixed(0)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':n;
-function ago(t){const s=Date.now()/1e3-t;return s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':s<2592000?Math.floor(s/86400)+'d':Math.floor(s/2592000)+'mo'}
+function ago(t){const s=Date.now()/1e3-t;return s<3600?Math.max(1,Math.floor(s/60))+'m':s<86400?Math.floor(s/3600)+'h':s<2592000?Math.floor(s/86400)+'d':Math.floor(s/2592000)+'mo'}
 function mediaHTML(d,full){
   const k=postKind(d);
   if(k==='video'){const v=d.secure_media?.reddit_video;if(v)return`<video class="media" controls playsinline preload="none" poster="${esc(d.preview?.images?.[0]?.source?.url||'')}" src="${esc(v.fallback_url)}"></video>`;
     const mp4=d.preview?.reddit_video_preview?.fallback_url;if(mp4)return`<video class="media" controls playsinline muted loop src="${esc(mp4)}"></video>`}
-  if(d.is_gallery&&d.media_metadata){const ids=(d.gallery_data?.items||[]).map(i=>i.media_id);const imgs=ids.map(id=>d.media_metadata[id]?.s?.u).filter(Boolean);return (full?imgs:imgs.slice(0,1)).map(u=>`<img class="media" loading="lazy" src="${esc(u)}">`).join('')+(!full&&imgs.length>1?`<div class="meta">+${imgs.length-1} more in gallery</div>`:'')}
-  if(k==='image'){const u=/\.(jpe?g|png|gif|webp)$/i.test(d.url)?d.url:d.preview?.images?.[0]?.source?.url;if(u)return`<img class="media" loading="lazy" src="${esc(u)}">`}
+  if(d.is_gallery&&d.media_metadata){const ids=(d.gallery_data?.items||[]).map(i=>i.media_id);const imgs=ids.map(id=>d.media_metadata[id]?.s?.u).filter(Boolean);return (full?imgs:imgs.slice(0,1)).map(u=>`<img class="media" loading="lazy" src="${esc(u)}" alt="">`).join('')+(!full&&imgs.length>1?`<div class="meta gx">+${imgs.length-1} more in gallery</div>`:'')}
+  if(k==='image'){const u=/\.(jpe?g|png|gif|webp)(\?|$)/i.test(d.url)?d.url:d.preview?.images?.[0]?.source?.url;if(u)return`<img class="media" loading="lazy" src="${esc(u)}" alt="">`}
   return'';
 }
+function tagsHTML(d){
+  const t=(d.stickied?'<span class="tag">Pinned</span>':'')+(d.over_18?'<span class="tag nsfw">NSFW</span>':'')+(d.spoiler?'<span class="tag sp">Spoiler</span>':'')+(d.link_flair_text?`<span class="tag sp">${esc(d.link_flair_text)}</span>`:'');
+  return t?`<div class="tags">${t}</div>`:'';
+}
 function postHTML(d){
-  const th=d.thumbnail&&d.thumbnail.startsWith('http')?`<img class="thumb" loading="lazy" src="${esc(d.thumbnail)}">`:'';
-  return`<article class="post ${read.has(d.id)?'read':''}" data-id="${d.id}">
-  <div class="score"><b>${fmt(d.score)}</b>pts</div>
-  <div class="body">${th}
-   <div class="meta"><a href="#" data-sub="${esc(d.subreddit)}">r/${esc(d.subreddit)}</a> · <a href="#" data-user="${esc(d.author)}">u/${esc(d.author)}</a> · ${ago(d.created_utc)}</div>
-   <div class="t" data-open="${d.id}">${d.stickied?'<span class="tag">📌</span>':''}${d.over_18?'<span class="tag nsfw">NSFW</span>':''}${d.spoiler?'<span class="tag">Spoiler</span>':''}${d.link_flair_text?`<span class="tag">${esc(d.link_flair_text)}</span>`:''}${esc(d.title)}</div>
-   ${d.is_self?'':`<div class="meta">${esc(d.domain)}</div>`}
-   ${mediaHTML(d,false)}
-   <div class="acts"><button data-open="${d.id}">💬 ${fmt(d.num_comments)}</button>${d.is_self?'':`<a href="${esc(d.url)}" target="_blank" rel="noopener"><button>Open link</button></a>`}<button data-save="${d.id}">${saved[d.id]?'★ Saved':'☆ Save'}</button><button data-hide="${d.id}">Hide</button></div>
+  const th=d.thumbnail&&d.thumbnail.startsWith('http')?`<img class="thumb" loading="lazy" src="${esc(d.thumbnail)}" alt="">`:'';
+  const c=colorFor(d.subreddit);
+  return`<article class="post ${read.has(d.id)?'read':''}" data-id="${esc(d.id)}">
+  <div class="ph"><button class="av" data-c="${c}" data-sub="${esc(d.subreddit)}">${esc((d.subreddit||'?')[0].toUpperCase())}</button>
+   <div class="who"><b><a href="#" data-sub="${esc(d.subreddit)}">r/${esc(d.subreddit)}</a></b><small><a href="#" data-user="${esc(d.author)}">u/${esc(d.author)}</a> · ${ago(d.created_utc)}</small></div></div>
+  <div class="pb">${th}${tagsHTML(d)}<h3 class="t" data-open="${esc(d.id)}">${esc(d.title)}</h3>
+   ${d.is_self||postKind(d)!=='link'?'':`<a class="dom" href="${esc(d.url)}" target="_blank" rel="noopener">${IC.link}<span>${esc(d.domain)}</span></a>`}
+   ${mediaHTML(d,false)}</div>
+  <div class="acts">
+   <span class="ab up">${IC.up}${fmt(d.score)}</span>
+   <button class="ab" data-open="${esc(d.id)}">${IC.cm}${fmt(d.num_comments)}</button>
+   <button class="ab sv ${saved[d.id]?'on':''}" data-save="${esc(d.id)}" aria-label="Save">${IC.sv}</button>
+   ${d.is_self?'':`<a class="ab" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Open link">${IC.ext}</a>`}
+   <button class="ab end" data-hide="${esc(d.id)}" aria-label="Hide">${IC.hide}</button>
   </div></article>`;
 }
+const skel=()=>Array(3).fill('<div class="sk"><i class="w4"></i><i></i><i class="w7"></i></div>').join('');
 const cache={};
 async function load(reset){
-  if(st.loading)return;st.loading=true;
-  if(reset){st.after=null;$('list').innerHTML='<p class="meta">Loading…</p>';window.scrollTo(0,0)}
+  if(st.loading)return;st.loading=true;st.savedView=false;renderBars();
+  if(reset){st.after=null;$('list').innerHTML=skel();window.scrollTo(0,0)}
   $('more')?.remove();
   try{
     let path;
-    if(st.user)path=`/user/${encodeURIComponent(st.user)}/submitted.json?sort=${st.sort==='top'||st.sort==='new'||st.sort==='controversial'?st.sort:'new'}&t=${st.t}`;
+    if(st.user)path=`/user/${encodeURIComponent(st.user)}/submitted.json?sort=${['top','new','controversial'].includes(st.sort)?st.sort:'new'}&t=${st.t}`;
     else if(st.q)path=`${st.sub?'/r/'+encodeURIComponent(st.sub):''}/search.json?q=${encodeURIComponent(st.q)}&restrict_sr=${st.sub?1:0}&sort=${st.sort==='new'?'new':st.sort==='top'?'top':'relevance'}&t=${st.t}`;
     else path=`${st.sub?'/r/'+encodeURIComponent(st.sub):''}/${st.sort==='best'&&!st.sub?'best':st.sort}.json?t=${st.t}`;
     path+=`&limit=50${st.after?'&after='+st.after:''}`;
@@ -181,71 +214,74 @@ async function load(reset){
     const posts=j.data.children.filter(c=>c.kind==='t3').map(c=>c.data);
     posts.forEach(p=>cache[p.id]=p);
     const shown=posts.filter(keep);
-    if(reset)$('list').innerHTML=st.user?`<h2>u/${esc(st.user)}</h2>`:st.q?`<h2>Search: ${esc(st.q)}</h2>`:'';
-    $('list').insertAdjacentHTML('beforeend',shown.map(postHTML).join('')||(posts.length?`<p class="meta">${posts.length} posts hidden by your filters on this page.</p>`:'<p class="meta">No posts.</p>'));
+    if(reset)$('list').innerHTML='';
+    $('list').insertAdjacentHTML('beforeend',shown.map(postHTML).join('')||`<p class="note">${posts.length?posts.length+' posts on this page were hidden by your filters.':'Nothing here yet.'}</p>`);
     st.after=j.data.after;
     if(st.after)$('list').insertAdjacentHTML('beforeend','<button class="more" id="more">Load more</button>');
   }catch(e){
     if(reset)$('list').innerHTML='';
-    $('list').insertAdjacentHTML('beforeend',`<div class="err">Couldn't reach Reddit (${esc(e.message)}). Reddit is blocking the request. Wait a minute and tap Hot again. If it keeps failing, add a custom proxy under ⚙.</div>`);
+    $('list').insertAdjacentHTML('beforeend',`<div class="err"><b>Couldn't load posts</b>${esc(e.message)}. Wait a moment, then tap a sort button to try again.</div>`);
   }
   st.loading=false;
 }
-function markRead(id){read.add(id);store.set('read',[...read].slice(-5000));document.querySelector(`.post[data-id="${id}"]`)?.classList.add('read')}
+function markRead(id){read.add(id);store.set('read',[...read].slice(-5000));document.querySelector(`.post[data-id="${CSS.escape(id)}"]`)?.classList.add('read')}
 
 function cmHTML(c,depth){
-  if(c.kind==='more')return c.data.count?`<div class="cm meta">${c.data.count} more replies (open on Reddit)</div>`:'';
+  if(c.kind==='more')return c.data.count?`<div class="cm meta">${c.data.count} more replies on Reddit</div>`:'';
   const d=c.data;if(!d.body)return'';
   const kids=d.replies?.data?.children||[];
-  return`<div class="cm ${depth>4?'col':''}"><div class="ch" data-col>▾ <b>u/${esc(d.author)}</b>${d.is_submitter?' <span class="tag">OP</span>':''} · ${fmt(d.score)} pts · ${ago(d.created_utc)}${kids.length?` · ${kids.length} repl${kids.length>1?'ies':'y'}`:''}</div><div class="cb cbt">${esc(d.body)}</div>${kids.map(k=>cmHTML(k,depth+1)).join('')}</div>`;
+  return`<div class="cm ${depth>4?'col':''}"><div class="ch" data-col><b>u/${esc(d.author)}</b>${d.is_submitter?'<span class="op">OP</span>':''} · ${fmt(d.score)} pts · ${ago(d.created_utc)}${kids.length?` · ${kids.length} repl${kids.length>1?'ies':'y'}`:''}</div><div class="cb cbt">${esc(d.body)}</div>${kids.map(k=>cmHTML(k,depth+1)).join('')}</div>`;
 }
 async function openPost(id,csort){
   const d=cache[id]||saved[id];if(!d)return;markRead(id);
   csort=csort||store.get('csort','confidence');
-  $('postSheet').classList.add('open');
+  $('postSheet').classList.add('open');document.body.style.overflow='hidden';
   const sorts=[['confidence','Best'],['top','Top'],['new','New'],['controversial','Controversial'],['old','Old'],['qa','Q&A']];
-  $('postPanel').innerHTML=`<div class="row"><button id="closePost" class="on">Close</button><a href="https://www.reddit.com${esc(d.permalink)}" target="_blank" rel="noopener"><button>Open on Reddit</button></a></div>
-  <div class="meta">r/${esc(d.subreddit)} · u/${esc(d.author)} · ${fmt(d.score)} pts · ${ago(d.created_utc)}</div>
-  <h2>${esc(d.title)}</h2>${d.selftext?`<div class="selftext">${esc(d.selftext)}</div>`:''}${mediaHTML(d,true)}
-  ${d.is_self?'':`<p><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url)}</a></p>`}
-  <div class="chips">${sorts.map(([v,l])=>`<button class="chip ${v===csort?'on':''}" data-cs="${v}">${l}</button>`).join('')}</div>
-  <div id="cms"><p class="meta">Loading comments…</p></div>`;
-  try{const j=await getJSON(`/comments/${id}.json?sort=${csort}&limit=200`);
-    $('cms').innerHTML=j[1].data.children.map(c=>cmHTML(c,0)).join('')||'<p class="meta">No comments.</p>'}
-  catch(e){$('cms').innerHTML=`<div class="err">Couldn't load comments (${esc(e.message)}).</div>`}
+  $('postPanel').innerHTML=`<div class="ph2"><button class="pill" id="closePost">${IC.back}Back</button><span class="sp1"></span><a class="pill" href="https://www.reddit.com${esc(d.permalink)}" target="_blank" rel="noopener">Reddit ${IC.ext}</a></div>
+  <div class="ph"><span class="av" data-c="${colorFor(d.subreddit)}">${esc((d.subreddit||'?')[0].toUpperCase())}</span><div class="who"><b>r/${esc(d.subreddit)}</b><small>u/${esc(d.author)} · ${ago(d.created_utc)} · ${fmt(d.score)} points</small></div></div>
+  ${tagsHTML(d)}<h2 class="dt">${esc(d.title)}</h2>${d.selftext?`<div class="selftext">${esc(d.selftext)}</div>`:''}${mediaHTML(d,true)}
+  ${d.is_self?'':`<a class="dom" href="${esc(d.url)}" target="_blank" rel="noopener">${IC.link}<span>${esc(d.url)}</span></a>`}
+  <div class="chips">${sorts.map(([v,l])=>`<button class="${v===csort?'on':''}" data-cs="${v}">${l}</button>`).join('')}</div>
+  <div id="cms">${skel()}</div>`;
+  $('postPanel').scrollTop=0;
+  try{const j=await getJSON(`/comments/${encodeURIComponent(id)}.json?sort=${csort}&limit=200`);
+    $('cms').innerHTML=j[1].data.children.map(c=>cmHTML(c,0)).join('')||'<p class="note">No comments yet.</p>'}
+  catch(e){$('cms').innerHTML=`<div class="err"><b>Couldn't load comments</b>${esc(e.message)}</div>`}
   $('postPanel').dataset.id=id;
 }
-function go(sub){st.sub=(sub??$('sub').value).replace(/^\/?r\//i,'').trim();st.user='';st.q='';$('sub').value=st.sub;renderBars();load(true)}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));document.body.style.overflow=''}
+function go(sub){st.sub=(sub??$('sub').value).replace(/^\/?r\//i,'').trim();st.user='';st.q='';$('searchRow').classList.remove('open');$('sub').value='';load(true)}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-s],[data-t],[data-f],[data-open],[data-save],[data-hide],[data-sub],[data-user],[data-cs],[data-col],#go,#openSet,#closeSet,#closePost,#more,#addFav,#rmFav,#clearRead,#srch,#savedBtn');
-  if(!t){if(e.target.classList.contains('sheet'))e.target.classList.remove('open');return}
+  const t=e.target.closest('[data-s],[data-t],[data-f],[data-open],[data-save],[data-hide],[data-sub],[data-user],[data-cs],[data-col],#go,#openSet,#closeSet,#closePost,#more,#favBtn,#clearRead,#srch,#savedBtn,#searchBtn');
+  if(!t){if(e.target.classList.contains('sheet')){if(e.target.id==='setSheet'){savePrefs();load(true)}closeSheets()}return}
   const ds=t.dataset;
-  if(ds.s){st.sort=ds.s;store.set('sort',st.sort);renderBars();load(true)}
-  else if(ds.t){st.t=ds.t;store.set('t',st.t);renderBars();load(true)}
-  else if(ds.f!==undefined){go(ds.f)}
+  if(ds.s){st.sort=ds.s;store.set('sort',st.sort);load(true)}
+  else if(ds.t){st.t=ds.t;store.set('t',st.t);load(true)}
+  else if(ds.f!==undefined){closeSheets();go(ds.f)}
   else if(ds.open){openPost(ds.open)}
-  else if(ds.save){const id=ds.save;if(saved[id])delete saved[id];else saved[id]=cache[id];store.set('saved',saved);t.textContent=saved[id]?'★ Saved':'☆ Save';renderBars()}
-  else if(ds.hide){markRead(ds.hide);t.closest('.post').remove()}
-  else if(ds.sub!==undefined){e.preventDefault();$('postSheet').classList.remove('open');go(ds.sub)}
-  else if(ds.user){e.preventDefault();st.user=ds.user;st.q='';load(true)}
+  else if(ds.save){const id=ds.save;if(saved[id])delete saved[id];else saved[id]=cache[id];store.set('saved',saved);t.classList.toggle('on',!!saved[id])}
+  else if(ds.hide){markRead(ds.hide);const p=t.closest('.post');p.style.transition='.25s';p.style.opacity='0';p.style.transform='scale(.96)';setTimeout(()=>p.remove(),250)}
+  else if(ds.sub!==undefined){e.preventDefault();closeSheets();go(ds.sub)}
+  else if(ds.user){e.preventDefault();closeSheets();st.user=ds.user;st.q='';load(true)}
   else if(ds.cs){store.set('csort',ds.cs);openPost($('postPanel').dataset.id,ds.cs)}
   else if(ds.col!==undefined){t.parentElement.classList.toggle('col')}
+  else if(t.id==='searchBtn'){$('searchRow').classList.toggle('open');if($('searchRow').classList.contains('open'))$('sub').focus()}
   else if(t.id==='go')go();
-  else if(t.id==='openSet')$('setSheet').classList.add('open');
-  else if(t.id==='closeSet'){$('setSheet').classList.remove('open');savePrefs();load(true)}
-  else if(t.id==='closePost')$('postSheet').classList.remove('open');
+  else if(t.id==='openSet'){$('setSheet').classList.add('open');document.body.style.overflow='hidden'}
+  else if(t.id==='closeSet'){closeSheets();savePrefs();load(true)}
+  else if(t.id==='closePost')closeSheets();
   else if(t.id==='more')load(false);
-  else if(t.id==='addFav'){favs.push(st.sub);store.set('favs',favs);renderBars()}
-  else if(t.id==='rmFav'){favs=favs.filter(f=>f.toLowerCase()!==st.sub.toLowerCase());store.set('favs',favs);renderBars()}
-  else if(t.id==='clearRead'){read=new Set();store.set('read',[])}
-  else if(t.id==='srch'){const q=$('sub').value.trim();if(!q){$('sub').placeholder='Type search words, then tap Search';$('sub').focus();return}st.q=q;st.user='';load(true)}
-  else if(t.id==='savedBtn'){st.after=null;$('list').innerHTML='<h2>Saved posts</h2>'+(Object.values(saved).map(p=>{cache[p.id]=p;return postHTML(p)}).join('')||'<p class="meta">Nothing saved yet.</p>')}
+  else if(t.id==='favBtn'){if(isFav())favs=favs.filter(f=>f.toLowerCase()!==st.sub.toLowerCase());else favs.push(st.sub);store.set('favs',favs);renderBars()}
+  else if(t.id==='clearRead'){read=new Set();store.set('read',[]);t.textContent='Read history cleared'}
+  else if(t.id==='srch'){const q=$('sub').value.trim();if(!q){$('sub').focus();return}st.q=q;st.user='';$('searchRow').classList.remove('open');load(true)}
+  else if(t.id==='savedBtn'){st.after=null;st.savedView=true;renderBars();$('crumb').textContent='Your list';$('title').textContent='Saved';const v=Object.values(saved);v.forEach(p=>cache[p.id]=p);$('list').innerHTML=v.map(postHTML).join('')||'<p class="note">Tap the star on any post to save it here.</p>';window.scrollTo(0,0)}
 });
 $('sub').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 F.forEach(k=>$(k).addEventListener('change',savePrefs));
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&$('more'))load(false)},{rootMargin:'600px'}).observe(document.body.appendChild(Object.assign(document.createElement('div'),{id:'sentinel'})));
-renderBars();load(true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&$('more')&&!st.loading)load(false)},{rootMargin:'800px'}).observe(document.body.appendChild(Object.assign(document.createElement('div'),{id:'sentinel'})));
+load(true);
 }
 
 })();
