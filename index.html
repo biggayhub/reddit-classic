@@ -108,13 +108,14 @@ function renderBars(){
 }
 
 const ROUTES=[
+  ['Your relay',u=>'https://reddit-relay.michaeljd.workers.dev/?url='+encodeURIComponent(u)],
   ['Direct',u=>u],
   ['Direct (old.reddit)',u=>u.replace('www.reddit.com','old.reddit.com')],
   ['corsproxy.io',u=>'https://corsproxy.io/?url='+encodeURIComponent(u)],
   ['allorigins',u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)],
   ['codetabs',u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)]
 ];
-let routeIdx=store.get('route',0);
+let routeIdx=store.get('route2',0);
 async function tryRoute(fn,url){
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
   try{const r=await fetch(fn(url),{signal:ctl.signal});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j||(!j.data&&!Array.isArray(j)))throw new Error('bad data');return j}
@@ -129,7 +130,7 @@ async function getJSON(path){
   let last;
   for(let i=0;i<order.length;i++){
     const k=(start+i)%order.length;
-    try{const j=await tryRoute(order[k][1],url);if(!custom){routeIdx=k;store.set('route',k)}$('via').textContent='Connected via: '+order[k][0];return j}
+    try{const j=await tryRoute(order[k][1],url);if(!custom){routeIdx=k;store.set('route2',k)}$('via').textContent='Connected via: '+order[k][0];return j}
     catch(e){last=e}
   }
   throw new Error('all connection routes failed'+(last?' ('+last.message+')':''));
